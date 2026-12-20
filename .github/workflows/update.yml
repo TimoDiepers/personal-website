@@ -1,24 +1,27 @@
-name: Refresh ORCID + GitHub data
+name: update
+
 on:
-  schedule:
-    - cron: "17 4 * * 1"   # Mondays 04:17 UTC
+  push:
   workflow_dispatch:
-  push:  # also stamps "Last updated" after hand edits (bot commits don't retrigger)
+  schedule:
+    - cron: "17 4 * * 1"
+
 permissions:
   contents: write
+
 jobs:
-  refresh:
+  update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 build.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Commit if changed
-        if: ${{ !cancelled() }}  # keep whatever part of the refresh succeeded
+      # commit even if one source failed, so the rest still gets updated
+      - if: ${{ !cancelled() }}
         run: |
-          git diff --quiet index.html && exit 0
+          git diff --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Refresh publications and repo stats"
+          git commit -am "update papers and repos"
           git push
