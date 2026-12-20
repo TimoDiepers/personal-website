@@ -5,7 +5,7 @@ Stdlib only. Rewrites the blocks between <!-- NAME:start --> and <!-- NAME:end -
 If a source fails, that block is left untouched and the script exits non-zero.
 Run: python3 build.py   (set GITHUB_TOKEN to avoid API rate limits)
 """
-import html, json, os, re, sys, urllib.error, urllib.request
+import datetime, html, json, os, re, subprocess, sys, urllib.error, urllib.request
 
 ORCID = "0009-0002-8566-8618"
 GITHUB_USER = "TimoDiepers"
@@ -186,7 +186,7 @@ def github_block():
 
 def main():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
-    page = open(path, encoding="utf-8").read()
+    page = original = open(path, encoding="utf-8").read()
     ok = True
     for name, fn in (("orcid", orcid_block), ("github", github_block)):
         try:
@@ -200,6 +200,17 @@ def main():
         print(f"{name}: {block.count('<li>')} items")
         for t in re.findall(r'<li><a href="[^"]*">([^<]*)</a>', block):
             print(f"  - {html.unescape(t)}")
+    # Last updated: today if the refresh changed anything, else the latest commit's date.
+    if page != original:
+        stamp = datetime.date.today().isoformat()
+    else:
+        try:
+            stamp = subprocess.run(["git", "log", "-1", "--format=%cs"], capture_output=True,
+                                   text=True, check=True, cwd=os.path.dirname(path)).stdout.strip()
+        except Exception:
+            stamp = ""
+    if stamp:
+        page = re.sub(r'(<time id="updated">)[^<]*(</time>)', rf"\g<1>{stamp}\g<2>", page)
     open(path, "w", encoding="utf-8").write(page)
     sys.exit(0 if ok else 1)
 
