@@ -7,10 +7,11 @@ import datetime, html, json, os, re, subprocess, sys, urllib.error, urllib.reque
 ORCID = "0009-0002-8566-8618"
 ME = "Diepers"
 
-# always show these, plus my own repos with 10+ stars
-REPOS = ["brightway-lca/bw_timex", "RWTH-LTT/optimex",
-         "brightway-lca/dynamic_characterization", "TimoDiepers/bw_timex_app"]
-MIN_STARS = 10
+# my most-starred repos: all my own public ones plus the ones I started
+# under other orgs (those don't show up under my user)
+ORG_REPOS = ["brightway-lca/bw_timex", "RWTH-LTT/optimex",
+             "brightway-lca/dynamic_characterization"]
+TOP = 6
 SKIP = {"TimoDiepers/personal-website"}
 
 REPO_NOTES = {
@@ -142,17 +143,18 @@ def code():
     token = os.environ.get("GITHUB_TOKEN")
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     repos = []
-    for name in REPOS:
+    for name in ORG_REPOS:
         r = fetch(f"https://api.github.com/repos/{name}", **headers)
         if r:
             repos.append(r)
         else:
             print(f"can't see {name}, skipping", file=sys.stderr)
     mine = fetch("https://api.github.com/users/TimoDiepers/repos?type=owner&per_page=100", **headers)
-    mine = [r for r in mine if r["stargazers_count"] >= MIN_STARS and not r["fork"]
-            and not r["archived"] and r["full_name"] not in REPOS + list(SKIP)]
-    repos += sorted(mine, key=lambda r: -r["stargazers_count"])
-
+    repos += [r for r in mine if not r["fork"] and not r["archived"] and r["full_name"] not in SKIP]
+    repos.sort(key=lambda r: -r["stargazers_count"])
+    for r in repos[:15]:
+        print(f'  {r["stargazers_count"]:>4}  {r["full_name"]}')
+    repos = repos[:TOP]
     out = []
     for r in repos:
         name, stars = r["full_name"], r["stargazers_count"]
