@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "redirects": [
+    { "source": "/(publications|presentations|talks|coding|projects)/:id*", "destination": "/" }
+  ]
+}
