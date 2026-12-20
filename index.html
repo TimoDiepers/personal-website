@@ -2,118 +2,132 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Timo Diepers</title>
-<meta name="description" content="Timo Diepers, research group leader for Life Cycle Assessment at LTT, RWTH Aachen University. Time-explicit life cycle assessment, transition pathway optimization, and the open-source tools bw_timex and optimex.">
+<meta name="description" content="Timo Diepers. I lead the LCA group at LTT, RWTH Aachen University, and work on time-explicit LCA, transition pathway optimization, bw_timex and optimex.">
 <link rel="canonical" href="https://www.tidi.dev/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Timo Diepers">
-<meta property="og:description" content="Time-explicit LCA and transition pathway optimization. Papers, talks and open-source software.">
+<meta property="og:description" content="Time-explicit LCA, transition pathways, and the code behind it.">
 <meta property="og:url" content="https://www.tidi.dev/">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Timo Diepers","url":"https://www.tidi.dev/","email":"mailto:timo.diepers@rwth-aachen.de","jobTitle":"Research Group Leader, Life Cycle Assessment","affiliation":{"@type":"Organization","name":"Institute of Technical Thermodynamics (LTT), RWTH Aachen University","url":"https://www.ltt.rwth-aachen.de/"},"knowsAbout":["Life Cycle Assessment","Time-explicit LCA","Transition pathway optimization","Brightway"],"identifier":"https://orcid.org/0009-0002-8566-8618","sameAs":["https://orcid.org/0009-0002-8566-8618","https://github.com/TimoDiepers","https://www.linkedin.com/in/timo-diepers/"]}</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Person", "name": "Timo Diepers", "url": "https://www.tidi.dev/",
+ "jobTitle": "Research Group Leader, Life Cycle Assessment",
+ "affiliation": {"@type": "Organization", "name": "Institute of Technical Thermodynamics (LTT), RWTH Aachen University"},
+ "sameAs": ["https://orcid.org/0009-0002-8566-8618", "https://github.com/TimoDiepers", "https://www.linkedin.com/in/timo-diepers/"]}
+</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<script>try{var t=localStorage.getItem('t');if(t)document.documentElement.dataset.t=t}catch(e){}</script>
+<script>
+  // remember dark/light choice (otherwise follow the system)
+  try { if (localStorage.mode) document.documentElement.className = localStorage.mode; } catch (e) {}
+</script>
 <style>
-:root{--b:#fff;--f:#000;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-t=light]){--b:#000;--f:#fff;color-scheme:dark}}
-:root[data-t=dark]{--b:#000;--f:#fff;color-scheme:dark}
-body{background:var(--b);color:var(--f);font:16px/1.4 "Times New Roman",Times,serif;max-width:40em;margin:0 auto;padding:1em}
-a{color:inherit}
-hr{border:0;border-top:1px solid}
-h2{font-size:1em;text-transform:uppercase}
-ul{padding-left:1.2em}
-li{margin-bottom:.5em}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;float:right}
+  body {
+    max-width: 38em;
+    margin: 2em auto;
+    padding: 0 1em;
+    font: 17px/1.45 Times, "Times New Roman", serif;
+    background: #fff;
+    color: #000;
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not(.light) body { background: #000; color: #fff; }
+  }
+  html.dark body { background: #000; color: #fff; }
+  a { color: inherit; }
+  h2 { font-size: 1.1em; margin-top: 2em; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: .6em; }
+  img { float: right; margin: 0 0 1em 1em; }
+  #mode { float: right; font-size: .9em; }
 </style>
 </head>
 <body>
-<button onclick="var d=document.documentElement,n=(d.dataset.t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))=='dark'?'light':'dark';d.dataset.t=n;try{localStorage.setItem('t',n)}catch(e){}">dark/light</button>
+
+<a href="#" id="mode">dark mode</a>
 <h1>Timo Diepers</h1>
-<img src="me.jpg" width="120" height="120" alt="Portrait of Timo Diepers" style="float:right;margin:0 0 1em 1em">
-<p>Research group leader for Life Cycle Assessment at the <a href="https://www.ltt.rwth-aachen.de/">Institute of Technical Thermodynamics (LTT)</a>, RWTH Aachen University.</p>
-<p>I study how the timing of emissions and the evolution of technologies change which choices are environmentally best. I build open-source tools for this: <a href="https://github.com/brightway-lca/bw_timex">bw_timex</a> for time-explicit life cycle assessment and <a href="https://github.com/RWTH-LTT/optimex">optimex</a> for transition pathway optimization.</p>
-<p>Happy to hear about collaborations: <a href="mailto:timo.diepers@rwth-aachen.de">timo.diepers@rwth-aachen.de</a><br>
-<a href="https://github.com/TimoDiepers">github</a> | <a href="https://orcid.org/0009-0002-8566-8618">orcid</a> | <a href="https://www.linkedin.com/in/timo-diepers/">linkedin</a></p>
-<details><summary>Short bio</summary>
-<p>Timo Diepers leads the Life Cycle Assessment research group at the Institute of Technical Thermodynamics (LTT), RWTH Aachen University. His research develops methods for time-explicit life cycle assessment and for optimizing transition pathways. He develops the open-source Python packages bw_timex and optimex, which build on the Brightway LCA framework.</p>
-</details>
-<hr>
+
+<img src="me.jpg" width="120" height="120" alt="me">
+
+<p>Hi, I'm Timo. I lead the life cycle assessment group at the
+<a href="https://www.ltt.rwth-aachen.de/">Institute of Technical Thermodynamics (LTT)</a>
+at RWTH Aachen University.</p>
+
+<p>Most of my work is about time in LCA: when emissions actually happen, how
+technologies change over the years, and what that means for which transition
+pathways make sense. I also write a fair amount of open-source code for this,
+mainly <a href="https://github.com/brightway-lca/bw_timex">bw_timex</a> and
+<a href="https://github.com/RWTH-LTT/optimex">optimex</a>.</p>
+
+<p>If you want to work together or have questions about the code, just write me:
+<a href="mailto:timo.diepers@rwth-aachen.de">timo.diepers@rwth-aachen.de</a>.
+I'm also on <a href="https://github.com/TimoDiepers">GitHub</a>,
+<a href="https://orcid.org/0009-0002-8566-8618">ORCID</a> and
+<a href="https://www.linkedin.com/in/timo-diepers/">LinkedIn</a>.</p>
 
 <h2>News</h2>
 <ul>
-<li>Oct 2026: <a href="https://doi.org/10.1021/acs.est.6c06868">A Framework for Time-Explicit Life Cycle Optimization</a> is out in <i>Environmental Science &amp; Technology</i>.</li>
-<li>May 2026: optimex poster at SETAC Europe, Maastricht.</li>
-<li>Apr 2026: <a href="https://doi.org/10.21105/joss.09621">bw_timex paper</a> published in the <i>Journal of Open Source Software</i>.</li>
+<li>Oct 2026: the <a href="https://doi.org/10.1021/acs.est.6c06868">optimex paper</a> is out in ES&amp;T.</li>
+<li>May 2026: poster on optimex at SETAC Europe in Maastricht.</li>
+<li>Apr 2026: <a href="https://doi.org/10.21105/joss.09621">bw_timex got its JOSS paper</a>.</li>
 </ul>
 
-<h2>Publications</h2>
+<h2>Papers</h2>
 <ul>
 <!-- orcid:start -->
-<li><a href="https://doi.org/10.1021/acs.est.6c06868">A Framework for Time-Explicit Life Cycle Optimization</a><br>
-<b>T. Diepers</b>, J. Tautorus, J. M. Hartmann, N. von der Assen<br>
-<i>Environmental Science &amp; Technology</i>, 2026. [<a href="https://pubs.acs.org/esthag/article-pdf/doi/10.1021/acs.est.6c06868/69018485/acs.est.6c06868.pdf">pdf</a>] [<a href="https://api.crossref.org/works/10.1021/acs.est.6c06868/transform/application/x-bibtex">bibtex</a>] [<a href="https://github.com/RWTH-LTT/optimex/blob/main/notebooks/methanol_and_iron.ipynb">code</a>]<br>
-Optimizes transition pathways while tracking when each process and its emissions occur, from construction to end of life.</li>
-<li><a href="https://doi.org/10.21105/joss.09621">bw_timex: A Python Package for Time-Explicit Life Cycle Assessment</a><br>
-<b>T. Diepers</b>, A. Müller, A. Jakobs<br>
-<i>Journal of Open Source Software</i>, 2026. [<a href="https://joss.theoj.org/papers/10.21105/joss.09621.pdf">pdf</a>] [<a href="https://api.crossref.org/works/10.21105/joss.09621/transform/application/x-bibtex">bibtex</a>] [<a href="https://github.com/brightway-lca/bw_timex">code</a>]<br>
-The open-source Brightway package that implements time-explicit LCA.</li>
-<li><a href="https://doi.org/10.2139/ssrn.7612037">Emerging Environmental Relevance of Electricity Grid Infrastructure</a><br>
-<b>T. Diepers</b>, P. Daun, M. Elsobki, C. Zibunas, B. Nilges, J. Hartmann, C. Kockel, A. Praktiknjo, N. von der Assen<br>
-<i>Preprint</i>, 2026. [<a href="https://api.crossref.org/works/10.2139/ssrn.7612037/transform/application/x-bibtex">bibtex</a>] [<a href="https://timodiepers.github.io/grid-expansion-impacts/">interactive demo</a>]<br>
-Grid infrastructure&#x27;s share of the climate impact of German electricity could rise from 1% in 2023 to up to 21% by 2045.</li>
-<li><a href="https://doi.org/10.1007/s11367-025-02539-3">Time-explicit life cycle assessment: a flexible framework for coherent consideration of temporal dynamics</a><br>
-A. Müller*, <b>T. Diepers*</b>, A. Jakobs, G. Cardellini, N. von der Assen, J. Guinée, B. Steubing (*equal contribution)<br>
-<i>The International Journal of Life Cycle Assessment</i>, 2025. [<a href="https://link.springer.com/content/pdf/10.1007/s11367-025-02539-3.pdf">pdf</a>] [<a href="https://api.crossref.org/works/10.1007/s11367-025-02539-3/transform/application/x-bibtex">bibtex</a>] [<a href="https://github.com/brightway-lca/bw_timex/blob/main/notebooks/paper_case_study.ipynb">code</a>]<br>
-A framework for LCA that accounts for when processes and emissions happen and how technologies change over time.</li>
-<li><a href="https://publications.rwth-aachen.de/record/1011748">DVS Focus Report: Sustainability in Welding Manufacturing</a><br>
-<i>Report, in German</i>, 2025.<br>
-LCAs of two typical welded parts show where the environmental impacts of welding come from and how to reduce them.</li>
 <!-- orcid:end -->
 </ul>
 
 <h2>Talks</h2>
 <ul>
-<li><a href="https://zenodo.org/records/20156267">Time-explicit Life Cycle Optimization for Transition Pathways: An Open-Source Python Implementation</a><br>
-2026. Poster, SETAC Europe, Maastricht.</li>
-<li><a href="https://publications.rwth-aachen.de/record/1015673/files/1015673.pdf">Optimizing Transition Pathways using Time-Explicit Life Cycle Assessment</a><br>
-2025. Talk, ISIE, Singapore. [<a href="https://isie2025.exordo.com/programme/presentation/372">abstract</a>]</li>
-<li><a href="https://www.youtube.com/watch?v=H2oPMH1mPFM">What year is it? Navigating time in LCA</a><br>
-2024. Session chair, Industrial Ecology Day, online. [<a href="https://zenodo.org/records/14198448">slides</a>]</li>
-<li><a href="https://setac.confex.com/setac/europe2024/meetingapp.cgi/Paper/22593">Dynamic-Prospective LCA using Time-Explicit Life Cycle Inventory: Methodology and Implementation</a><br>
-2024. Poster, SETAC Europe, Seville.</li>
+<li>2026, SETAC Europe, Maastricht:
+  <a href="https://zenodo.org/records/20156267">Time-explicit life cycle optimization for transition pathways</a> (poster)</li>
+<li>2025, ISIE, Singapore:
+  <a href="https://publications.rwth-aachen.de/record/1015673/files/1015673.pdf">Optimizing transition pathways using time-explicit LCA</a>
+  (<a href="https://isie2025.exordo.com/programme/presentation/372">abstract</a>)</li>
+<li>2024, Industrial Ecology Day: chaired the session
+  <a href="https://www.youtube.com/watch?v=H2oPMH1mPFM">"What year is it? Navigating time in LCA"</a>
+  (<a href="https://zenodo.org/records/14198448">slides</a>)</li>
+<li>2024, SETAC Europe, Seville:
+  <a href="https://setac.confex.com/setac/europe2024/meetingapp.cgi/Paper/22593">Dynamic-prospective LCA using time-explicit life cycle inventory</a> (poster)</li>
 </ul>
 
 <h2>Teaching</h2>
 <ul>
-<li><a href="https://github.com/Depart-de-Sentier/brightcon-2025-material/tree/main/courses/advanced/bw_timex">Time-explicit LCA with bw_timex</a><br>
-2025. Advanced course, BrightCon, Grenoble.</li>
-<li><a href="https://www.youtube.com/watch?v=5ksD0_f3fiA&amp;t=1539s">Time-explicit LCA with bw_timex</a><br>
-2024. Workshop, BrightCon, Hamburg. [<a href="https://github.com/Depart-de-Sentier/brightcon-2024-material/blob/main/talks/Thursday/bw_timex/0_bw_timex_presentation.pdf">slides</a>] [<a href="https://github.com/Depart-de-Sentier/brightcon-2024-material/tree/main/talks/Thursday/bw_timex">material</a>]</li>
+<li>2025, BrightCon, Grenoble: advanced course on
+  <a href="https://github.com/Depart-de-Sentier/brightcon-2025-material/tree/main/courses/advanced/bw_timex">time-explicit LCA with bw_timex</a></li>
+<li>2024, BrightCon, Hamburg: bw_timex workshop
+  (<a href="https://www.youtube.com/watch?v=5ksD0_f3fiA&amp;t=1539s">video</a>,
+  <a href="https://github.com/Depart-de-Sentier/brightcon-2024-material/blob/main/talks/Thursday/bw_timex/0_bw_timex_presentation.pdf">slides</a>,
+  <a href="https://github.com/Depart-de-Sentier/brightcon-2024-material/tree/main/talks/Thursday/bw_timex">material</a>)</li>
 </ul>
 
-<h2>Software</h2>
+<h2>Code</h2>
 <ul>
 <!-- github:start -->
-<li><a href="https://github.com/brightway-lca/bw_timex">bw_timex</a>: Time-explicit Life Cycle Assessment<br>
-56 stars, 10 forks. [<a href="https://docs.brightway.dev/projects/bw-timex">docs</a>]</li>
-<li><a href="https://github.com/RWTH-LTT/optimex">optimex</a>: Time-explicit Life Cycle Optimization for Transition Pathways<br>
-17 stars, 2 forks. [<a href="https://optimex.readthedocs.io">docs</a>]</li>
-<li><a href="https://github.com/brightway-lca/dynamic_characterization">dynamic_characterization</a>: Collection of dynamic characterization functions for life cycle inventories with temporal information<br>
-13 stars, 2 forks. [<a href="https://dynamic-characterization.readthedocs.io/en/latest/">docs</a>]</li>
-<li><a href="https://github.com/TimoDiepers/bw_timex_app">bw_timex_app</a>: Streamlit app for bw_timex<br>
-1 star, 1 fork. [<a href="https://bw-timex.streamlit.app">site</a>]</li>
-<li><a href="https://github.com/TimoDiepers/brightway-skills">brightway-skills</a>: Agent skills for life cycle assessment with the Brightway ecosystem<br>
-2 stars, 0 forks.</li>
-<li><a href="https://github.com/TimoDiepers/lca-toolkit">lca-toolkit</a>: Single-click installers for Brightway + JupyterLab + Activity Browser<br>
-2 stars, 0 forks.</li>
-<li><a href="https://github.com/TimoDiepers/research-group-website-template">research-group-website-template</a><br>
-2 stars, 0 forks. [<a href="https://research-group-website-template.vercel.app">site</a>]</li>
 <!-- github:end -->
 </ul>
 
 <hr>
-<p><small><a href="https://github.com/TimoDiepers/personal-website">Source</a> | Last updated <time id="updated">2026-12-20</time></small></p>
+<p><small><a href="https://github.com/TimoDiepers/personal-website">source</a>, last updated <time id="updated">20 Dec 2026</time></small></p>
+
+<script>
+  var mode = document.getElementById('mode');
+  function isDark() {
+    var c = document.documentElement.className;
+    return c ? c == 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function label() { mode.textContent = isDark() ? 'light mode' : 'dark mode'; }
+  mode.onclick = function () {
+    var m = isDark() ? 'light' : 'dark';
+    document.documentElement.className = m;
+    try { localStorage.mode = m; } catch (e) {}
+    label();
+    return false;
+  };
+  label();
+</script>
 </body>
 </html>

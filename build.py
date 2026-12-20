@@ -18,7 +18,14 @@ FEATURED_REPOS = [
     "brightway-lca/dynamic_characterization",
     "TimoDiepers/bw_timex_app",
 ]
-MIN_STARS = 2
+MIN_STARS = 10
+# Short descriptions in my own words (GitHub description is the fallback).
+REPO_NOTES = {
+    "brightway-lca/bw_timex": "time-explicit LCA on top of Brightway",
+    "RWTH-LTT/optimex": "optimizing transition pathways with time-explicit LCA",
+    "brightway-lca/dynamic_characterization": "dynamic characterization functions for emissions spread over time",
+    "TimoDiepers/bw_timex_app": "a small Streamlit front end for bw_timex",
+}
 # Extra links per repo (e.g. docs when the repo has no homepage set).
 REPO_LINKS = {"brightway-lca/dynamic_characterization":
               [("docs", "https://dynamic-characterization.readthedocs.io/en/latest/")]}
@@ -41,16 +48,12 @@ EXTRA_LINKS = {
 }
 # One-line summary per paper, by DOI (or lowercase title for manual entries).
 SUMMARIES = {
-    "10.1021/acs.est.6c06868": "Optimizes transition pathways while tracking when each process and its emissions occur, from construction to end of life.",
-    "10.2139/ssrn.7612037": "Grid infrastructure's share of the climate impact of German electricity could rise from 1% in 2023 to up to 21% by 2045.",
-    "10.21105/joss.09621": "The open-source Brightway package that implements time-explicit LCA.",
-    "10.1007/s11367-025-02539-3": "A framework for LCA that accounts for when processes and emissions happen and how technologies change over time.",
-    "dvs focus report: sustainability in welding manufacturing": "LCAs of two typical welded parts show where the environmental impacts of welding come from and how to reduce them.",
+    "10.2139/ssrn.7612037": "The grid itself could go from 1% to about a fifth of German electricity's climate impact by 2045.",
 }
 # Works not (or not usefully) on ORCID: (year, title, url, venue).
 MANUAL_PUBS = [
     ("2025", "DVS Focus Report: Sustainability in Welding Manufacturing",
-     "https://publications.rwth-aachen.de/record/1011748", "Report, in German"),
+     "https://publications.rwth-aachen.de/record/1011748", "Report (in German)"),
 ]
 # Authors marked with * (equal contribution), by DOI -> family names.
 EQUAL_CONTRIB = {"10.1007/s11367-025-02539-3": {"Müller", "Diepers"}}
@@ -60,7 +63,8 @@ UNPAYWALL_EMAIL = "timo.diepers@rwth-aachen.de"
 TYPE_LABEL = {"preprint": "Preprint", "report": "Report", "working-paper": "Working paper",
               "dissertation-thesis": "Dissertation", "conference-paper": "Conference paper"}
 
-e = lambda s: html.escape(str(s), quote=True)
+e = lambda s: html.escape(str(s), quote=False)   # text
+ea = lambda s: html.escape(str(s), quote=True)   # attribute values
 
 
 def get(url, headers=None):
@@ -95,7 +99,7 @@ def authors_html(doi):
         fam = a.get("family") or a.get("name") or ""
         name = e(f"{initials(a.get('given'))} {fam}".strip()) + ("*" if fam in equal else "")
         names.append(f"<b>{name}</b>" if fam == MY_FAMILY_NAME else name)
-    return ", ".join(names) + (" (*equal contribution)" if equal else "")
+    return ", ".join(names) + (" (*shared first authorship)" if equal else "")
 
 
 def oa_pdf(doi):
@@ -145,10 +149,10 @@ def orcid_block():
     items.sort(key=lambda x: x[0], reverse=True)
     out = []
     for year, title, url, venue, authors, extra, summary in items:
-        head = f'<a href="{e(url)}">{e(title)}</a>' if url else e(title)
+        head = f'<a href="{ea(url)}">{e(title)}</a>' if url else e(title)
         who = f"<br>\n{authors}" if authors else ""
         meta = ", ".join(x for x in (f"<i>{e(venue)}</i>" if venue else "", year) if x) + "."
-        links = "".join(f' [<a href="{e(u)}">{e(l)}</a>]' for l, u in extra)
+        links = (" " + " / ".join(f'<a href="{ea(u)}">{e(l)}</a>' for l, u in extra)) if extra else ""
         note = f"<br>\n{e(summary)}" if summary else ""
         out.append(f"<li>{head}{who}<br>\n{meta}{links}{note}</li>")
     return "\n".join(out)
@@ -173,15 +177,14 @@ def github_block():
                   key=lambda r: r["stargazers_count"], reverse=True)
     out = []
     for r in featured + rest:
-        desc = (r.get("description") or "").strip().rstrip(".")
-        s, f = r["stargazers_count"], r["forks_count"]
-        stats = f"{s} star{'s' * (s != 1)}, {f} fork{'s' * (f != 1)}"
+        desc = REPO_NOTES.get(r["full_name"]) or (r.get("description") or "").strip().rstrip(".")
+        s = r["stargazers_count"]
         links = [("docs" if re.search(r"docs|readthedocs", h) else "site", h)
                  for h in [r.get("homepage")] if h]
         links += REPO_LINKS.get(r["full_name"], [])
-        extra = "".join(f' [<a href="{e(u)}">{e(l)}</a>]' for l, u in links)
-        out.append(f'<li><a href="{e(r["html_url"])}">{e(r["name"])}</a>'
-                   f'{": " + e(desc) if desc else ""}<br>\n{stats}.{extra}</li>')
+        bits = [f'<a href="{ea(u)}">{e(l)}</a>' for l, u in links] + [f"{s} star{'s' * (s != 1)}"]
+        out.append(f'<li><a href="{ea(r["html_url"])}">{e(r["name"])}</a>'
+                   f'{", " + e(desc) if desc else ""} ({", ".join(bits)})</li>')
     return "\n".join(out)
 
 
@@ -196,21 +199,23 @@ def main():
             print(f"{name}: failed ({ex}); keeping previous content", file=sys.stderr)
             ok = False
             continue
-        pat = re.compile(rf"(<!-- {name}:start -->\n).*?(\n<!-- {name}:end -->)", re.S)
-        page = pat.sub(lambda m: m.group(1) + block + m.group(2), page)
+        pat = re.compile(rf"(<!-- {name}:start -->\n).*?(<!-- {name}:end -->)", re.S)
+        page = pat.sub(lambda m: m.group(1) + block + "\n" + m.group(2), page)
         print(f"{name}: {block.count('<li>')} items")
         for t in re.findall(r'<li><a href="[^"]*">([^<]*)</a>', block):
             print(f"  - {html.unescape(t)}")
     # Last updated: today if the refresh changed anything, else the latest commit's date.
     if page != original:
-        stamp = datetime.date.today().isoformat()
+        day = datetime.date.today()
     else:
         try:
-            stamp = subprocess.run(["git", "log", "-1", "--format=%cs"], capture_output=True,
-                                   text=True, check=True, cwd=os.path.dirname(path)).stdout.strip()
+            day = datetime.date.fromisoformat(subprocess.run(
+                ["git", "log", "-1", "--format=%cs"], capture_output=True, text=True,
+                check=True, cwd=os.path.dirname(path)).stdout.strip())
         except Exception:
-            stamp = ""
-    if stamp:
+            day = None
+    if day:
+        stamp = f"{day.day} {day:%b %Y}"
         page = re.sub(r'(<time id="updated">)[^<]*(</time>)', rf"\g<1>{stamp}\g<2>", page)
     open(path, "w", encoding="utf-8").write(page)
     sys.exit(0 if ok else 1)
