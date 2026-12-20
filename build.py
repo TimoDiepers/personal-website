@@ -40,6 +40,14 @@ EXTRA_LINKS = {
     "10.21105/joss.09621": [("code", "https://github.com/brightway-lca/bw_timex")],
     "10.1007/s11367-025-02539-3": [("code", "https://github.com/brightway-lca/bw_timex/blob/main/notebooks/paper_case_study.ipynb")],
 }
+# One-line summary per paper, by DOI (or lowercase title for manual entries).
+SUMMARIES = {
+    "10.1021/acs.est.6c06868": "Optimizes transition pathways while tracking when each process and its emissions occur, from construction to end of life.",
+    "10.2139/ssrn.7612037": "Grid infrastructure's share of the climate impact of German electricity could rise from 1% in 2023 to up to 21% by 2045.",
+    "10.21105/joss.09621": "The open-source Brightway package that implements time-explicit LCA.",
+    "10.1007/s11367-025-02539-3": "A framework for LCA that accounts for when processes and emissions happen and how technologies change over time.",
+    "dvs focus report: sustainability in welding manufacturing": "LCAs of two typical welded parts show where the environmental impacts of welding come from and how to reduce them.",
+}
 # Works not (or not usefully) on ORCID: (year, title, url, venue).
 MANUAL_PUBS = [
     ("2025", "DVS Focus Report: Sustainability in Welding Manufacturing",
@@ -129,17 +137,19 @@ def orcid_block():
             if authors is not None:  # Crossref knows it, so it can render BibTeX
                 links.append(("bibtex", f"https://api.crossref.org/works/{doi}/transform/application/x-bibtex"))
         links += EXTRA_LINKS.get(doi, [])
-        items.append((year, title, url, venue, authors, links))
+        items.append((year, title, url, venue, authors, links, SUMMARIES.get(doi)))
     known = {t.lower() for _, t, *_ in items}
-    items += [(y, t, u, v, None, []) for y, t, u, v in MANUAL_PUBS if t.lower() not in known]
+    items += [(y, t, u, v, None, [], SUMMARIES.get(t.lower())) for y, t, u, v in MANUAL_PUBS
+              if t.lower() not in known]
     items.sort(key=lambda x: x[0], reverse=True)
     out = []
-    for year, title, url, venue, authors, extra in items:
+    for year, title, url, venue, authors, extra, summary in items:
         head = f'<a href="{e(url)}">{e(title)}</a>' if url else e(title)
         who = f"<br>\n{authors}" if authors else ""
         meta = ", ".join(x for x in (f"<i>{e(venue)}</i>" if venue else "", year) if x) + "."
         links = "".join(f' [<a href="{e(u)}">{e(l)}</a>]' for l, u in extra)
-        out.append(f"<li>{head}{who}<br>\n{meta}{links}</li>")
+        note = f"<br>\n{e(summary)}" if summary else ""
+        out.append(f"<li>{head}{who}<br>\n{meta}{links}{note}</li>")
     return "\n".join(out)
 
 
