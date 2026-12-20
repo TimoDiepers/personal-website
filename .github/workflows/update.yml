@@ -16,6 +16,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Commit if changed
+        if: ${{ !cancelled() }}  # keep whatever part of the refresh succeeded
         run: |
           git diff --quiet index.html && exit 0
           git config user.name "github-actions[bot]"

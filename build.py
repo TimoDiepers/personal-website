@@ -17,7 +17,6 @@ FEATURED_REPOS = [
     "RWTH-LTT/optimex",
     "brightway-lca/dynamic_characterization",
     "TimoDiepers/bw_timex_app",
-    "TimoDiepers/grid-expansion-impacts",
 ]
 MIN_STARS = 2
 SKIP_REPOS = {"TimoDiepers/personal-website"}
@@ -143,7 +142,10 @@ def github_block():
     h = {"Accept": "application/vnd.github+json", **({"Authorization": f"Bearer {tok}"} if tok else {})}
     repos = {}
     for name in FEATURED_REPOS:
-        r = get(f"https://api.github.com/repos/{name}", h)
+        r = get_or_none(f"https://api.github.com/repos/{name}", h)
+        if r is None:  # private, renamed or deleted
+            print(f"::warning::GitHub repo {name} not found (private?), skipped", file=sys.stderr)
+            continue
         repos[r["full_name"]] = r
     own = get(f"https://api.github.com/users/{GITHUB_USER}/repos?type=owner&per_page=100", h)
     for r in own:
@@ -177,6 +179,8 @@ def main():
         pat = re.compile(rf"(<!-- {name}:start -->\n).*?(\n<!-- {name}:end -->)", re.S)
         page = pat.sub(lambda m: m.group(1) + block + m.group(2), page)
         print(f"{name}: {block.count('<li>')} items")
+        for t in re.findall(r'<li><a href="[^"]*">([^<]*)</a>', block):
+            print(f"  - {html.unescape(t)}")
     open(path, "w", encoding="utf-8").write(page)
     sys.exit(0 if ok else 1)
 
