@@ -11,8 +11,8 @@ ME = "Diepers"
 # under other orgs (those don't show up under my user)
 ORG_REPOS = ["brightway-lca/bw_timex", "RWTH-LTT/optimex",
              "brightway-lca/dynamic_characterization"]
-TOP = 6
-SKIP = {"TimoDiepers/personal-website"}
+TOP = 5
+SKIP = {"TimoDiepers/personal-website", "TimoDiepers/research-group-website-template"}
 
 REPO_NOTES = {
     "brightway-lca/bw_timex": "time-explicit LCA on top of Brightway",
