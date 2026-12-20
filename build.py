@@ -19,6 +19,9 @@ FEATURED_REPOS = [
     "TimoDiepers/bw_timex_app",
 ]
 MIN_STARS = 2
+# Extra links per repo (e.g. docs when the repo has no homepage set).
+REPO_LINKS = {"brightway-lca/dynamic_characterization":
+              [("docs", "https://dynamic-characterization.readthedocs.io/en/latest/")]}
 SKIP_REPOS = {"TimoDiepers/personal-website"}
 
 # ORCID work types to show as publications.
@@ -26,6 +29,9 @@ PUB_TYPES = {"journal-article", "preprint", "report", "working-paper", "book-cha
              "book", "conference-paper", "dissertation-thesis", "review"}
 # DOIs to hide (e.g. a preprint that is linked from its published version).
 HIDE_DOIS = {"10.21203/rs.3.rs-9630408/v1"}
+# Titles to hide (lowercase), e.g. magazine write-ups of the same report.
+HIDE_TITLES = {"dvs studie - nachhaltigkeit in der schweißtechnischen produktion",
+               "nachhaltigkeit in der schweißtechnischen produktion"}
 # Extra links per DOI, shown after the venue.
 EXTRA_LINKS = {
     "10.1021/acs.est.6c06868": [("preprint", "https://doi.org/10.21203/rs.3.rs-9630408/v1"),
@@ -107,7 +113,7 @@ def orcid_block():
         title = val(w, "title", "title", "value") or ""
         ids = val(w, "external-ids", "external-id") or []
         doi = next((i["external-id-value"].lower() for i in ids if i.get("external-id-type") == "doi"), None)
-        if doi in HIDE_DOIS or title.lower() in seen:
+        if doi in HIDE_DOIS or title.lower() in seen or title.strip().lower() in HIDE_TITLES:
             continue
         seen.add(title.lower())
         url = f"https://doi.org/{doi}" if doi else val(w, "url", "value")
@@ -159,7 +165,10 @@ def github_block():
         desc = (r.get("description") or "").strip().rstrip(".")
         s, f = r["stargazers_count"], r["forks_count"]
         stats = f"{s} star{'s' * (s != 1)}, {f} fork{'s' * (f != 1)}"
-        extra = f' [<a href="{e(r["homepage"])}">site</a>]' if r.get("homepage") else ""
+        links = [("docs" if re.search(r"docs|readthedocs", h) else "site", h)
+                 for h in [r.get("homepage")] if h]
+        links += REPO_LINKS.get(r["full_name"], [])
+        extra = "".join(f' [<a href="{e(u)}">{e(l)}</a>]' for l, u in links)
         out.append(f'<li><a href="{e(r["html_url"])}">{e(r["name"])}</a>'
                    f'{": " + e(desc) if desc else ""}<br>\n{stats}.{extra}</li>')
     return "\n".join(out)
