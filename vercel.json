@@ -1,0 +1,13 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/(publications|presentations|talks|coding|projects)/:id*", "destination": "/", "permanent": true }
+  ],
+  "headers": [
+    { "source": "/(favicon.svg|favicon.ico)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
+  ]
+}

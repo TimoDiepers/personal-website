@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Refresh the auto-generated parts of index.html from ORCID and GitHub.
+
+Stdlib only. Rewrites the blocks between <!-- NAME:start --> and <!-- NAME:end -->.
+If a source fails, that block is left untouched and the script exits non-zero.
+Run: python3 build.py   (set GITHUB_TOKEN to avoid API rate limits)
+"""
+import html, json, os, re, sys, urllib.request
+
+ORCID = "0009-0002-8566-8618"
+GITHUB_USER = "TimoDiepers"
+
+# Repos always listed (org repos don't show up under the user). Own public,
+# non-fork repos with at least MIN_STARS stars are added automatically.
+FEATURED_REPOS = [
+    "brightway-lca/bw_timex",
+    "RWTH-LTT/optimex",
+    "brightway-lca/dynamic_characterization",
+    "TimoDiepers/bw_timex_app",
+    "TimoDiepers/grid-expansion-impacts",
+]
+MIN_STARS = 2
+SKIP_REPOS = {"TimoDiepers/personal-website"}
+
+# ORCID work types to show as publications.
+PUB_TYPES = {"journal-article", "preprint", "report", "working-paper", "book-chapter",
+             "book", "conference-paper", "dissertation-thesis", "review"}
+# DOIs to hide (e.g. a preprint that is linked from its published version).
+HIDE_DOIS = {"10.21203/rs.3.rs-9630408/v1"}
+# Extra links per DOI, shown after the venue.
+EXTRA_LINKS = {
+    "10.1021/acs.est.6c06868": [("preprint", "https://doi.org/10.21203/rs.3.rs-9630408/v1"),
+                                ("code", "https://github.com/RWTH-LTT/optimex/blob/main/notebooks/methanol_and_iron.ipynb")],
+    "10.2139/ssrn.7612037": [("interactive demo", "https://timodiepers.github.io/grid-expansion-impacts/")],
+    "10.21105/joss.09621": [("code", "https://github.com/brightway-lca/bw_timex")],
+    "10.1007/s11367-025-02539-3": [("code", "https://github.com/brightway-lca/bw_timex/blob/main/notebooks/paper_case_study.ipynb")],
+}
+# Works not (or not usefully) on ORCID: (year, title, url, venue).
+MANUAL_PUBS = [
+    ("2025", "DVS Focus Report: Sustainability in Welding Manufacturing",
+     "https://publications.rwth-aachen.de/record/1011748", "Report, in German"),
+]
+TYPE_LABEL = {"preprint": "Preprint", "report": "Report", "working-paper": "Working paper",
+              "dissertation-thesis": "Dissertation", "conference-paper": "Conference paper"}
+
+e = lambda s: html.escape(str(s), quote=True)
+
+
+def get(url, headers=None):
+    req = urllib.request.Request(url, headers={"User-Agent": "tidi.dev-build", **(headers or {})})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def val(d, *keys):
+    for k in keys:
+        d = (d or {}).get(k)
+    return d
+
+
+def orcid_block():
+    data = get(f"https://pub.orcid.org/v3.0/{ORCID}/works", {"Accept": "application/json"})
+    items, seen = [], set()
+    for group in data.get("group", []):
+        w = group["work-summary"][0]  # ORCID's preferred version of the group
+        if w.get("type") not in PUB_TYPES:
+            continue
+        title = val(w, "title", "title", "value") or ""
+        ids = val(w, "external-ids", "external-id") or []
+        doi = next((i["external-id-value"].lower() for i in ids if i.get("external-id-type") == "doi"), None)
+        if doi in HIDE_DOIS or title.lower() in seen:
+            continue
+        seen.add(title.lower())
+        url = f"https://doi.org/{doi}" if doi else val(w, "url", "value")
+        year = val(w, "publication-date", "year", "value") or ""
+        venue = val(w, "journal-title", "value") or TYPE_LABEL.get(w["type"], "")
+        items.append((year, title, url, venue, EXTRA_LINKS.get(doi, [])))
+    known = {t.lower() for _, t, *_ in items}
+    items += [(y, t, u, v, []) for y, t, u, v in MANUAL_PUBS if t.lower() not in known]
+    items.sort(key=lambda x: x[0], reverse=True)
+    out = []
+    for year, title, url, venue, extra in items:
+        head = f'<a href="{e(url)}">{e(title)}</a>' if url else e(title)
+        meta = ". ".join(x for x in (year, e(venue)) if x) + "."
+        links = "".join(f' [<a href="{e(u)}">{e(l)}</a>]' for l, u in extra)
+        out.append(f"<li>{head}<br>\n{meta}{links}</li>")
+    return "\n".join(out)
+
+
+def github_block():
+    tok = os.environ.get("GITHUB_TOKEN")
+    h = {"Accept": "application/vnd.github+json", **({"Authorization": f"Bearer {tok}"} if tok else {})}
+    repos = {}
+    for name in FEATURED_REPOS:
+        r = get(f"https://api.github.com/repos/{name}", h)
+        repos[r["full_name"]] = r
+    own = get(f"https://api.github.com/users/{GITHUB_USER}/repos?type=owner&per_page=100", h)
+    for r in own:
+        if not r["fork"] and not r["archived"] and not r["private"] and r["stargazers_count"] >= MIN_STARS:
+            repos.setdefault(r["full_name"], r)
+    featured = [repos.pop(n) for n in list(repos) if n in FEATURED_REPOS]
+    rest = sorted((r for n, r in repos.items() if n not in SKIP_REPOS),
+                  key=lambda r: r["stargazers_count"], reverse=True)
+    out = []
+    for r in featured + rest:
+        desc = (r.get("description") or "").strip().rstrip(".")
+        s, f = r["stargazers_count"], r["forks_count"]
+        stats = f"{s} star{'s' * (s != 1)}, {f} fork{'s' * (f != 1)}"
+        extra = f' [<a href="{e(r["homepage"])}">site</a>]' if r.get("homepage") else ""
+        out.append(f'<li><a href="{e(r["html_url"])}">{e(r["name"])}</a>'
+                   f'{": " + e(desc) if desc else ""}<br>\n{stats}.{extra}</li>')
+    return "\n".join(out)
+
+
+def main():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
+    page = open(path, encoding="utf-8").read()
+    ok = True
+    for name, fn in (("orcid", orcid_block), ("github", github_block)):
+        try:
+            block = fn()
+        except Exception as ex:  # keep the old block on any failure
+            print(f"{name}: failed ({ex}); keeping previous content", file=sys.stderr)
+            ok = False
+            continue
+        pat = re.compile(rf"(<!-- {name}:start -->\n).*?(\n<!-- {name}:end -->)", re.S)
+        page = pat.sub(lambda m: m.group(1) + block + m.group(2), page)
+        print(f"{name}: {block.count('<li>')} items")
+    open(path, "w", encoding="utf-8").write(page)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()
