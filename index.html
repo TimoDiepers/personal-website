@@ -14,26 +14,31 @@
 </script>
 <style>
   body {
-    max-width: 38em;
+    max-width: 33em;
     margin: 2em auto;
     padding: 0 1em;
     font: 17px/1.45 Times, "Times New Roman", serif;
     background: #fff;
     color: #000;
+    -webkit-text-size-adjust: 100%;
   }
   @media (prefers-color-scheme: dark) {
     html:not(.light) body { background: #000; color: #fff; }
   }
   html.dark body { background: #000; color: #fff; }
-  a { color: inherit; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+  a[href^="mailto:"], .links { white-space: nowrap; }
   h1 { margin-bottom: .3em; }
-  h2 { font-size: 1.1em; margin-top: 2em; }
-  summary { font-weight: bold; font-size: 1.1em; margin-top: 1.5em; cursor: pointer; }
+  h2, summary { font-size: 1.25em; font-weight: bold; margin: 1.6em 0 .5em; }
+  summary { cursor: pointer; }
   ul { padding-left: 1.2em; }
   li { margin-bottom: .6em; }
   li li { margin: .2em 0 0; }
   img { float: right; clear: right; margin: .6em 0 1em 1em; }
   #mode { float: right; font-size: .9em; }
+  @media (max-width: 30em) {
+    img { width: 80px; height: 80px; }
+  }
 </style>
 </head>
 <body>
@@ -54,7 +59,7 @@ amount of open-source code for this, mainly within the
 
 <p>If you want to work together or have questions about the code, just write me:
 <a href="mailto:timo.diepers@rwth-aachen.de">timo.diepers@rwth-aachen.de</a>.
-I'm also on <a href="https://github.com/TimoDiepers">GitHub</a>,
+I’m also on <a href="https://github.com/TimoDiepers">GitHub</a>,
 <a href="https://orcid.org/0009-0002-8566-8618">ORCID</a> and
 <a href="https://www.linkedin.com/in/timo-diepers/">LinkedIn</a>.</p>
 
@@ -91,7 +96,7 @@ and EcoGridPlan (sustainable power grid planning).</p>
 <li><a href="https://doi.org/10.2139/ssrn.7612037">Emerging Environmental Relevance of Electricity Grid Infrastructure</a><br>
 <b>T. Diepers</b>, P. Daun, M. Elsobki, C. Zibunas, B. Nilges, J. Hartmann, C. Kockel, A. Praktiknjo, N. von der Assen<br>
 <i>Preprint</i>, 2026. <a href="https://api.crossref.org/works/10.2139/ssrn.7612037/transform/application/x-bibtex">bibtex</a> / <a href="https://timodiepers.github.io/grid-expansion-impacts/">interactive demo</a><br>
-The grid itself could go from 1% to about a fifth of German electricity's climate impact by 2045.</li>
+The grid itself could go from 1% to about a fifth of German electricity’s climate impact by 2045.</li>
 <li><a href="https://doi.org/10.1007/s11367-025-02539-3">Time-explicit life cycle assessment: a flexible framework for coherent consideration of temporal dynamics</a><br>
 A. Müller*, <b>T. Diepers*</b>, A. Jakobs, G. Cardellini, N. von der Assen, J. Guinée, B. Steubing (*shared first authorship)<br>
 <i>The International Journal of Life Cycle Assessment</i>, 2025. <a href="https://link.springer.com/content/pdf/10.1007/s11367-025-02539-3.pdf">pdf</a> / <a href="https://api.crossref.org/works/10.1007/s11367-025-02539-3/transform/application/x-bibtex">bibtex</a> / <a href="https://github.com/brightway-lca/bw_timex/blob/main/notebooks/paper_case_study.ipynb">code</a></li>
@@ -108,7 +113,7 @@ A. Müller*, <b>T. Diepers*</b>, A. Jakobs, G. Cardellini, N. von der Assen, J. 
   <a href="https://publications.rwth-aachen.de/record/1015673/files/1015673.pdf">Optimizing transition pathways using time-explicit LCA</a>
   (<a href="https://isie2025.exordo.com/programme/presentation/372">abstract</a>)</li>
 <li>2024, Industrial Ecology Day: chaired the session
-  <a href="https://www.youtube.com/watch?v=H2oPMH1mPFM">"What year is it? Navigating time in LCA"</a>
+  <a href="https://www.youtube.com/watch?v=H2oPMH1mPFM">“What year is it? Navigating time in LCA”</a>
   (<a href="https://zenodo.org/records/14198448">slides</a>)</li>
 <li>2024, SETAC Europe, Seville:
   <a href="https://setac.confex.com/setac/europe2024/meetingapp.cgi/Paper/22593">Dynamic-prospective LCA using time-explicit life cycle inventory</a> (poster)</li>
@@ -133,7 +138,7 @@ A. Müller*, <b>T. Diepers*</b>, A. Jakobs, G. Cardellini, N. von der Assen, J. 
   <a href="https://github.com/Depart-de-Sentier/brightcon-2024-material/blob/main/talks/Thursday/bw_timex/0_bw_timex_presentation.pdf">slides</a>,
   <a href="https://github.com/Depart-de-Sentier/brightcon-2024-material/tree/main/talks/Thursday/bw_timex">material</a>)</li>
 </ul>
-<p>I've also supervised six Bachelor's and Master's theses so far.</p>
+<p>I’ve also supervised six Bachelor’s and Master’s theses so far.</p>
 
 <h2>Code</h2>
 <ul>

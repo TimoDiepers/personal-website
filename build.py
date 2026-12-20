@@ -30,7 +30,7 @@ PAPER_LINKS = {
     "10.1007/s11367-025-02539-3": [("code", "https://github.com/brightway-lca/bw_timex/blob/main/notebooks/paper_case_study.ipynb")],
 }
 PAPER_NOTES = {
-    "10.2139/ssrn.7612037": "The grid itself could go from 1% to about a fifth of German electricity's climate impact by 2045.",
+    "10.2139/ssrn.7612037": "The grid itself could go from 1% to about a fifth of German electricity’s climate impact by 2045.",
 }
 SHARED_FIRST = {"10.1007/s11367-025-02539-3": {"Müller", "Diepers"}}
 
@@ -132,7 +132,7 @@ def papers():
             s += f"{who}<br>\n"
         s += f"<i>{esc(venue)}</i>, {year}."
         if links:
-            s += " " + " / ".join(link(t, u) for t, u in links)
+            s += ' <span class="links">' + " / ".join(link(t, u) for t, u in links) + "</span>"
         if note:
             s += f"<br>\n{esc(note)}"
         out.append(s + "</li>")
