@@ -27,15 +27,14 @@ SKIP_REPOS = {"TimoDiepers/personal-website"}
 # ORCID work types to show as publications.
 PUB_TYPES = {"journal-article", "preprint", "report", "working-paper", "book-chapter",
              "book", "conference-paper", "dissertation-thesis", "review"}
-# DOIs to hide (e.g. a preprint that is linked from its published version).
+# DOIs to hide. Preprints with the same title as a published work are dropped automatically.
 HIDE_DOIS = {"10.21203/rs.3.rs-9630408/v1"}
 # Titles to hide (lowercase), e.g. magazine write-ups of the same report.
 HIDE_TITLES = {"dvs studie - nachhaltigkeit in der schweißtechnischen produktion",
                "nachhaltigkeit in der schweißtechnischen produktion"}
 # Extra links per DOI, shown after the venue.
 EXTRA_LINKS = {
-    "10.1021/acs.est.6c06868": [("preprint", "https://doi.org/10.21203/rs.3.rs-9630408/v1"),
-                                ("code", "https://github.com/RWTH-LTT/optimex/blob/main/notebooks/methanol_and_iron.ipynb")],
+    "10.1021/acs.est.6c06868": [("code", "https://github.com/RWTH-LTT/optimex/blob/main/notebooks/methanol_and_iron.ipynb")],
     "10.2139/ssrn.7612037": [("interactive demo", "https://timodiepers.github.io/grid-expansion-impacts/")],
     "10.21105/joss.09621": [("code", "https://github.com/brightway-lca/bw_timex")],
     "10.1007/s11367-025-02539-3": [("code", "https://github.com/brightway-lca/bw_timex/blob/main/notebooks/paper_case_study.ipynb")],
@@ -114,10 +113,12 @@ def val(d, *keys):
 def orcid_block():
     data = get(f"https://pub.orcid.org/v3.0/{ORCID}/works", {"Accept": "application/json"})
     items, seen = [], set()
-    for group in data.get("group", []):
-        w = group["work-summary"][0]  # ORCID's preferred version of the group
-        if w.get("type") not in PUB_TYPES:
-            continue
+    works = [g["work-summary"][0] for g in data.get("group", [])]  # ORCID's preferred version
+    works = [w for w in works if w.get("type") in PUB_TYPES]
+    norm = lambda w: re.sub(r"\W+", " ", (val(w, "title", "title", "value") or "").lower()).strip()
+    published = {norm(w) for w in works if w["type"] != "preprint"}
+    works = [w for w in works if not (w["type"] == "preprint" and norm(w) in published)]
+    for w in works:
         title = val(w, "title", "title", "value") or ""
         ids = val(w, "external-ids", "external-id") or []
         doi = next((i["external-id-value"].lower() for i in ids if i.get("external-id-type") == "doi"), None)
